@@ -12,6 +12,8 @@ export const TAGS = [
   { name: 'Data', color: '#2f9e5b' },
   { name: 'Verktyg', color: '#8a8a8a' },
   { name: 'Affär', color: '#b8860b' },
+  // För termer man inte vet var de hör hemma än. Byt tagg när ni listat ut det.
+  { name: 'Vet inte', color: '#e86fae' },
 ] as const
 
 export type TagName = (typeof TAGS)[number]['name']

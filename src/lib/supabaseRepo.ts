@@ -29,6 +29,8 @@ const toTerm = (r: Row, names: Map<string, string>): Term => ({
 const fail = (error: { code?: string; message: string }): never => {
   if (error.code === '23505') throw new UserError('Den termen finns redan i banken.')
   if (error.code === '42501') throw new UserError('Du har inte behörighet att ändra i banken.')
+  // Check-villkoret: oftast en ny tagg vars migration inte körts i Supabase än.
+  if (error.code === '23514') throw new UserError('Databasen godkänner inte den här taggen än. Kör den senaste migrationen i Supabase.')
   throw new Error(error.message)
 }
 
