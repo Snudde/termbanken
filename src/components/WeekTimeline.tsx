@@ -71,13 +71,18 @@ export function WeekTimeline({ now, terms, weekOffset, onWeekChange, filter, onF
               </div>
               <div className="cards">
                 {list.length === 0 && <span className="none">Inga termer</span>}
-                {list.map((t) => (
-                  <button key={t.id} className="card" onClick={() => onOpen(t)}>
-                    <b>{t.term}</b>
-                    <TagLabel tag={t.tag} />
-                    {t.createdBy && <small className="by">{t.createdBy}</small>}
-                  </button>
-                ))}
+                {list.map((t) => {
+                  // Samma regel som quizet: utan egen eller AI-beskrivning finns inget att öva på.
+                  const todo = !t.description.trim() && !t.aiDescription?.trim()
+                  return (
+                    <button key={t.id} className={todo ? 'card todo' : 'card'} onClick={() => onOpen(t)}>
+                      <b>{t.term}</b>
+                      <TagLabel tag={t.tag} />
+                      {todo && <small className="todo-note">Saknar beskrivning</small>}
+                      {t.createdBy && <small className="by">{t.createdBy}</small>}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           )
