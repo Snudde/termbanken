@@ -3,6 +3,7 @@ import { aiAvailable, describeTerm } from '../lib/ai'
 import { ymd } from '../lib/dates'
 import { TAGS, type TagName } from '../lib/tags'
 import { UserError, type Term, type TermInput } from '../lib/types'
+import { Msg, errorNote, infoNote, okNote, type Note } from './Msg'
 import { TagLabel } from './TagLabel'
 
 type Props = {
@@ -21,17 +22,17 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
   const [description, setDescription] = useState(editing?.description ?? '')
   const [day, setDay] = useState(() => editing?.day ?? ymd(new Date()))
   const [busy, setBusy] = useState<'save' | 'ai' | null>(null)
-  const [msg, setMsg] = useState('')
+  const [msg, setMsg] = useState<Note | null>(null)
 
   const suggest = async () => {
-    if (!term.trim()) return setMsg('Skriv termen först.')
+    if (!term.trim()) return setMsg(errorNote('Skriv termen först.'))
     setBusy('ai')
-    setMsg('AI skriver ett förslag…')
+    setMsg(infoNote('AI skriver ett förslag…'))
     try {
       setDescription(await describeTerm(term.trim()))
-      setMsg('Läs igenom och ändra innan du sparar.')
+      setMsg(infoNote('Läs igenom och ändra innan du sparar.'))
     } catch (e) {
-      setMsg(e instanceof UserError ? e.message : 'Kunde inte nå AI just nu.')
+      setMsg(errorNote(e instanceof UserError ? e.message : 'Kunde inte nå AI just nu.'))
     } finally {
       setBusy(null)
     }
@@ -39,12 +40,12 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!term.trim()) return setMsg('Skriv en term.')
-    if (!tag) return setMsg('Välj en tagg.')
+    if (!term.trim()) return setMsg(errorNote('Skriv en term.'))
+    if (!tag) return setMsg(errorNote('Välj en tagg.'))
     setBusy('save')
     try {
       await onSave({ term: term.trim(), tag, description: description.trim(), day })
-      setMsg(editing ? 'Ändringen är sparad.' : shared ? 'Sparad. Alla i gruppen ser den nu.' : 'Sparad i din webbläsare.')
+      setMsg(okNote(editing ? 'Ändringen är sparad.' : shared ? 'Sparad. Alla i gruppen ser den nu.' : 'Sparad i din webbläsare.'))
       if (!editing) {
         setTerm('')
         setTag('')
@@ -52,7 +53,7 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
         setDay(ymd(new Date()))
       }
     } catch (err) {
-      setMsg(err instanceof UserError ? err.message : 'Kunde inte spara. Försök igen.')
+      setMsg(errorNote(err instanceof UserError ? err.message : 'Kunde inte spara. Försök igen.'))
     } finally {
       setBusy(null)
     }
@@ -111,7 +112,7 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
           <button type="button" className="link" onClick={onCancel}>Avbryt</button>
         )}
       </div>
-      <p className="msg" role="status">{msg}</p>
+      <Msg note={msg} />
     </form>
   )
 }

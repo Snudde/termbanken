@@ -8,6 +8,7 @@
   --line: light-dark(#d6d6d6, #2e2e2e);
   --soft: light-dark(#f3f3f3, #191919);
   --red: light-dark(#e4002b, #ff4565);
+  --ok: light-dark(#0a7a3d, #4fd88a);
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -54,7 +55,11 @@ textarea { resize: vertical; min-height: 120px; }
 input:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
 label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.msg { font-size: 14px; margin: 0; color: var(--red); min-height: 1.2em; }
+/* Statusmeddelanden: rött bara för fel, grönt med bock när något gick bra, grått för info. */
+.msg { font-size: 14px; margin: 0; color: var(--mute); min-height: 1.2em; }
+.msg.error { color: var(--red); }
+.msg.ok { color: var(--ok); font-weight: 600; }
+.msg.ok::before { content: '✓ '; }
 .hint, .note { font-size: 13px; color: var(--mute); margin: 0; }
 .note { margin-top: 14px; }
 

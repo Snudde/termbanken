@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { Msg, errorNote, okNote } from './Msg'
 
 /**
  * Inloggning med engångslänk via e-post. Bara personer som bjudits in i
@@ -33,10 +34,15 @@ export function Login({ db }: { db: SupabaseClient }) {
       <div className="row">
         <button type="submit" className="pri" disabled={state === 'sending'}>Skicka inloggningslänk</button>
       </div>
-      <p className="msg" role="status">
-        {state === 'sent' && 'Kolla din inkorg och klicka på länken.'}
-        {state === 'error' && 'Det gick inte. Är du inbjuden? Fråga den som administrerar banken.'}
-      </p>
+      <Msg
+        note={
+          state === 'sent'
+            ? okNote('Kolla din inkorg och klicka på länken.')
+            : state === 'error'
+              ? errorNote('Det gick inte. Är du inbjuden? Fråga den som administrerar banken.')
+              : null
+        }
+      />
     </form>
   )
 }

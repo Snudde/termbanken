@@ -147,7 +147,7 @@ export function Quiz({ terms }: { terms: Term[] }) {
             <button className="link" onClick={next} disabled={phase === 'grading'}>Hoppa över</button>
           </div>
         )}
-        <p className="msg" role="status">{msg}</p>
+        <p className={msg ? 'msg error' : 'msg'} role="status">{msg}</p>
 
         {phase === 'result' && result && (
           <div className="res" aria-live="polite">

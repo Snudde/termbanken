@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { aiAvailable, describeTerm } from '../lib/ai'
 import { longDate } from '../lib/dates'
 import { UserError, type Term } from '../lib/types'
+import { Msg, errorNote, infoNote, type Note } from './Msg'
 import { TagLabel } from './TagLabel'
 
 type Props = {
@@ -17,7 +18,7 @@ export function TermDialog({ term, onClose, onEdit, onDelete, onSaveAi }: Props)
   const ref = useRef<HTMLDialogElement>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState('')
+  const [msg, setMsg] = useState<Note | null>(null)
 
   useEffect(() => {
     const d = ref.current
@@ -26,12 +27,12 @@ export function TermDialog({ term, onClose, onEdit, onDelete, onSaveAi }: Props)
 
   const ai = async () => {
     setBusy(true)
-    setMsg('AI skriver…')
+    setMsg(infoNote('AI skriver…'))
     try {
       await onSaveAi(await describeTerm(term.term, term.description))
-      setMsg('')
+      setMsg(null)
     } catch (e) {
-      setMsg(e instanceof UserError ? e.message : 'Kunde inte spara AI-beskrivningen.')
+      setMsg(errorNote(e instanceof UserError ? e.message : 'Kunde inte spara AI-beskrivningen.'))
     } finally {
       setBusy(false)
     }
@@ -43,7 +44,7 @@ export function TermDialog({ term, onClose, onEdit, onDelete, onSaveAi }: Props)
     try {
       await onDelete()
     } catch (e) {
-      setMsg(e instanceof UserError ? e.message : 'Kunde inte ta bort termen.')
+      setMsg(errorNote(e instanceof UserError ? e.message : 'Kunde inte ta bort termen.'))
       setBusy(false)
     }
   }
@@ -77,7 +78,7 @@ export function TermDialog({ term, onClose, onEdit, onDelete, onSaveAi }: Props)
           </div>
         )}
 
-        <p className="msg" role="status">{msg}</p>
+        <Msg note={msg} />
 
         <div className="row">
           {aiAvailable && (

@@ -46,7 +46,7 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
     return (
       <main className="band main-band">
         <div className="wrap">
-          {error && <p className="msg">Kunde inte läsa banken: {error}</p>}
+          {error && <p className="msg error">Kunde inte läsa banken: {error}</p>}
           {loading ? <p className="hint">Laddar termer…</p> : <Quiz terms={terms} />}
         </div>
       </main>
@@ -57,7 +57,7 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
     <main className="band main-band">
       <div className="wrap main">
         <div>
-          {error && <p className="msg">Kunde inte läsa banken: {error}</p>}
+          {error && <p className="msg error">Kunde inte läsa banken: {error}</p>}
           {loading ? (
             <p className="hint">Laddar termer…</p>
           ) : (
