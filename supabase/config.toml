@@ -5,3 +5,6 @@ project_id = "termbanken"
 [functions.describe]
 # Supabase kontrollerar att anropet har en giltig JWT; funktionen kollar dessutom att det är en inloggad användare.
 verify_jwt = true
+
+[functions.grade]
+verify_jwt = true

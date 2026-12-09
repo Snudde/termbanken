@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { weekOffsetOf } from '../lib/dates'
 import type { Term, TermInput, TermsRepo } from '../lib/types'
 import { useTerms } from '../hooks/useTerms'
+import type { Tab } from '../hooks/useTab'
+import { Quiz } from './Quiz'
 import { TermDialog } from './TermDialog'
 import { TermForm } from './TermForm'
 import { WeekTimeline } from './WeekTimeline'
 
-/** Huvudvyn: tidslinjen, formuläret och det öppna kortet. */
-export function Board({ repo }: { repo: TermsRepo }) {
+/** Huvudvyn: fliken Tidslinje (tidslinje, formulär, öppet kort) eller fliken Quiz. */
+export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
   const { terms, loading, error } = useTerms(repo)
   const [weekOffset, setWeekOffset] = useState(0)
   const [filter, setFilter] = useState('')
@@ -38,6 +40,17 @@ export function Board({ repo }: { repo: TermsRepo }) {
     setEditing(open)
     setOpenId(null)
     document.getElementById('term-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  if (tab === 'quiz') {
+    return (
+      <main className="band main-band">
+        <div className="wrap">
+          {error && <p className="msg">Kunde inte läsa banken: {error}</p>}
+          {loading ? <p className="hint">Laddar termer…</p> : <Quiz terms={terms} />}
+        </div>
+      </main>
+    )
   }
 
   return (

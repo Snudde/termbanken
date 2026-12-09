@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Board } from './components/Board'
 import { Login } from './components/Login'
+import { useTab } from './hooks/useTab'
 import { useTheme } from './hooks/useTheme'
 import { createDemoRepo } from './lib/demoRepo'
 import { supabase } from './lib/supabase'
@@ -9,6 +10,7 @@ import { createSupabaseRepo } from './lib/supabaseRepo'
 
 export default function App() {
   const { theme, toggle } = useTheme()
+  const { tab, setTab } = useTab()
   const repo = useMemo(() => (supabase ? createSupabaseRepo(supabase) : createDemoRepo()), [])
 
   // undefined = vet inte än, null = utloggad
@@ -61,8 +63,12 @@ export default function App() {
               <button
                 className="pri jump"
                 onClick={() => {
-                  document.getElementById('term-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  document.getElementById('fTerm')?.focus({ preventScroll: true })
+                  setTab('tidslinje')
+                  // Vänta en bildruta så att formuläret hinner visas om man kom från quizet.
+                  requestAnimationFrame(() => {
+                    document.getElementById('term-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    document.getElementById('fTerm')?.focus({ preventScroll: true })
+                  })
                 }}
               >
                 + Ny term
@@ -74,6 +80,16 @@ export default function App() {
             )}
           </div>
         </div>
+        {signedIn && (
+          <nav className="wrap tabs" aria-label="Vyer">
+            <button className="tab" aria-current={tab === 'tidslinje' ? 'page' : undefined} onClick={() => setTab('tidslinje')}>
+              Tidslinje
+            </button>
+            <button className="tab" aria-current={tab === 'quiz' ? 'page' : undefined} onClick={() => setTab('quiz')}>
+              Quiz
+            </button>
+          </nav>
+        )}
       </header>
 
       {supabase && session === undefined && <p className="band hint">Laddar…</p>}
@@ -84,7 +100,7 @@ export default function App() {
           </div>
         </main>
       )}
-      {signedIn && <Board repo={repo} />}
+      {signedIn && <Board repo={repo} tab={tab} />}
     </>
   )
 }

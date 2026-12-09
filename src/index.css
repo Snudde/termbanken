@@ -103,7 +103,43 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .ai { background: var(--soft); padding: 14px 16px; display: grid; gap: 6px; }
 .ai h4 { margin: 0; font-size: 13px; color: var(--mute); }
 
+/* Flikar */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: none; min-height: 48px; padding: 0 14px; font-size: 16px; font-weight: 700; font-stretch: 108%; color: var(--mute); box-shadow: inset 0 -4px 0 transparent; }
+.tab:hover { background: var(--soft); color: var(--ink); }
+.tab[aria-current='page'] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--red); }
+
+/* Quiz */
+.quiz { max-width: 760px; padding-top: 24px; }
+.qcard { border: 2px solid var(--ink); padding: clamp(18px, 3vw, 32px); display: grid; gap: 14px; }
+.qhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
+.word { font-size: clamp(34px, 6vw, 60px); font-stretch: 118%; letter-spacing: -0.03em; line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
+.res { border-top: 2px solid var(--ink); padding-top: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; align-items: start; }
+.res > .ref, .res > .row { grid-column: 1 / -1; }
+.stamp { font-stretch: 112%; font-weight: 800; font-size: 22px; padding: 8px 14px; border: 3px solid currentColor; transform: rotate(-4deg); white-space: nowrap; margin-top: 2px; }
+.stamp.v-rätt { color: var(--ink); }
+.stamp.v-delvis { color: var(--mute); border-style: dashed; }
+.stamp.v-fel, .stamp.v-facit { color: var(--red); }
+.stamp.v-facit { transform: none; border-width: 2px; }
+.fb { margin: 0; align-self: center; }
+.ref { background: var(--soft); padding: 14px 16px; display: grid; gap: 8px; }
+.ref h4 { margin: 0; font-size: 13px; color: var(--mute); }
+.ref p { margin: 0; }
+.aiRef { color: var(--mute); font-size: 15px; }
+.aiRef span { font-weight: 700; color: var(--ink); }
+.score { font-size: 14px; color: var(--mute); margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+textarea[readonly] { background: var(--soft); }
+
 @media (min-width: 1001px) { .jump { display: none; } }
+@media (max-width: 600px) {
+  .res { grid-template-columns: minmax(0, 1fr); }
+  .stamp { justify-self: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp { animation: stamp 0.18s ease-out; }
+  @keyframes stamp { from { transform: rotate(-4deg) scale(1.4); opacity: 0; } }
+  .stamp.v-facit { animation: none; }
+}
 @media (max-width: 1000px) {
   .main { grid-template-columns: minmax(0, 1fr); }
   .form { position: static; }

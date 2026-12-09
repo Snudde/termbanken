@@ -4,6 +4,9 @@ Orden vi hör på LIA:n, dag för dag. Lägg in en term med beskrivning och tagg
 som ett kort på veckans tidslinje. Klicka på ett kort för att läsa förklaringen, eller låt AI
 skriva en förklaring i webbutvecklingssammanhang.
 
+Under fliken **Quiz** slumpas ett kort fram. Du förklarar termen med egna ord, och AI bedömer
+svaret som *rätt*, *delvis* eller *fel* mot bankens beskrivning, generöst med ordval men noga med sakfel.
+
 **Stack:** Vite + React + TypeScript · Supabase (Postgres, realtid, inloggning, Edge Function för AI) · GitHub Pages
 
 ```
@@ -11,7 +14,7 @@ Webbläsaren (GitHub Pages)
    │  React-appen, statiska filer
    ├──► Supabase Postgres   termer, skyddade med RLS (bara inloggade)
    ├──◄ Supabase Realtime   nya/ändrade termer dyker upp hos alla direkt
-   └──► Edge Function "describe" ──► Claude API   (API-nyckeln finns bara här)
+   └──► Edge Functions "describe" och "grade" ──► Claude API   (API-nyckeln finns bara här)
 ```
 
 ## Kom igång lokalt (demoläge)
@@ -22,7 +25,7 @@ npm run dev
 ```
 
 Utan Supabase-nycklar körs appen i **demoläge**: exempeltermerna visas och allt du lägger till
-sparas bara i din webbläsare. AI-knapparna syns inte i demoläget.
+sparas bara i din webbläsare. AI-knapparna syns inte i demoläget, och i quizet bedömer du dig själv.
 
 ## Koppla Supabase (delad bank)
 
@@ -41,20 +44,26 @@ sparas bara i din webbläsare. AI-knapparna syns inte i demoläget.
      t.ex. `http://localhost:5173/` och `https://<användare>.github.io/<repo>/`
 5. Starta om `npm run dev`. Nu visas inloggningen, och efter inloggning ser alla samma bank.
 
-## AI-beskrivningar (Edge Function)
+## AI (Edge Functions)
 
-AI-funktionen ligger i [`supabase/functions/describe`](supabase/functions/describe/index.ts) och anropar
-Claude. Nyckeln till Claude ligger som hemlighet i Supabase, aldrig i frontend-koden.
+Två funktioner anropar Claude. Nyckeln till Claude ligger som hemlighet i Supabase, aldrig i frontend-koden.
+
+| Funktion | Gör |
+|---|---|
+| [`describe`](supabase/functions/describe/index.ts) | Skriver en AI-beskrivning av en term |
+| [`grade`](supabase/functions/grade/index.ts) | Bedömer ett quizsvar: rätt, delvis eller fel, plus en kort kommentar |
 
 ```bash
 npx supabase login
 npx supabase link --project-ref <ditt-project-ref>
 npx supabase secrets set ANTHROPIC_API_KEY=<din-nyckel>
 npx supabase functions deploy describe
+npx supabase functions deploy grade
 ```
 
-API-nyckel skapar ni på [platform.claude.com](https://platform.claude.com). Funktionen svarar bara
-inloggade användare.
+API-nyckel skapar ni på [platform.claude.com](https://platform.claude.com). Funktionerna svarar bara
+inloggade användare. Funktionerna följer **inte** med när ni pushar till GitHub; kör `deploy` igen
+när ni ändrat i dem. Saknas `grade` eller svarar den inte, får man bedöma sig själv i quizet.
 
 - **Modell:** `claude-opus-5-5` med `effort: 'low'`, eftersom förklaringarna är korta. Vill ni
   sänka kostnaden ytterligare kan ni byta till `claude-haiku-5-5` i `index.ts`.
@@ -83,19 +92,21 @@ uppdatera också `check`-villkoret på kolumnen `tag` i databasen.
 
 ```
 src/
-  App.tsx                 inloggning, sidhuvud, mörkt läge
+  App.tsx                 inloggning, sidhuvud, flikar, mörkt läge
   components/
-    Board.tsx             huvudvyn: tidslinje + formulär + öppet kort
+    Board.tsx             huvudvyn: tidslinje + formulär + öppet kort, eller quizet
+    Quiz.tsx              slumpat kort, fritextsvar, AI-bedömning
     WeekTimeline.tsx      veckans kolumner med kort
     TermForm.tsx          ny/redigera term, AI-förslag
     TermDialog.tsx        det öppna kortet
     Login.tsx             inloggning med e-postlänk
-  hooks/                  useTerms (data + realtid), useTheme
+  hooks/                  useTerms (data + realtid), useTheme, useTab (#quiz i adressen)
   lib/
     supabaseRepo.ts       läsa/skriva termer i Supabase
     demoRepo.ts           samma gränssnitt, men localStorage
-    ai.ts                 anropar Edge Function
+    ai.ts                 anropar Edge Functions
 supabase/
   migrations/             tabell, regler (RLS), realtid
-  functions/describe/     AI-funktionen (Deno)
+  functions/describe/     AI-beskrivning (Deno)
+  functions/grade/        AI-bedömning i quizet (Deno)
 ```
