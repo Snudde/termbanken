@@ -65,6 +65,7 @@ export function TermDialog({ term, onClose, onEdit, onDelete, onSaveAi }: Props)
         <div className="meta">
           <TagLabel tag={term.tag} />
           <span>{longDate(term.day)}</span>
+          {term.createdBy && <span>Tillagd av {term.createdBy}</span>}
         </div>
         <h2 id="dT">{term.term}</h2>
         <p>{term.description || 'Ingen beskrivning ännu.'}</p>

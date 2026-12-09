@@ -11,9 +11,10 @@ type Row = {
   ai_description: string | null
   day: string
   created_at: string
+  created_by: string | null
 }
 
-const toTerm = (r: Row): Term => ({
+const toTerm = (r: Row, names: Map<string, string>): Term => ({
   id: r.id,
   term: r.term,
   description: r.description,
@@ -21,6 +22,7 @@ const toTerm = (r: Row): Term => ({
   aiDescription: r.ai_description,
   day: r.day,
   createdAt: r.created_at,
+  createdBy: (r.created_by && names.get(r.created_by)) || null,
 })
 
 /** Gör om databasfel till begripliga meddelanden. */
@@ -35,13 +37,19 @@ export function createSupabaseRepo(db: SupabaseClient): TermsRepo {
     mode: 'supabase',
 
     async list() {
-      const { data, error } = await db
-        .from('terms')
-        .select('id, term, description, tag, ai_description, day, created_at')
-        .order('day')
-        .order('created_at')
-      if (error) fail(error)
-      return (data as Row[]).map(toTerm)
+      const [terms, profiles] = await Promise.all([
+        db
+          .from('terms')
+          .select('id, term, description, tag, ai_description, day, created_at, created_by')
+          .order('day')
+          .order('created_at'),
+        db.from('profiles').select('id, name'),
+      ])
+      if (terms.error) fail(terms.error)
+      // Saknas profiles-tabellen (migrationen inte körd) visas termerna ändå, utan namn.
+      const people = (profiles.data ?? []) as { id: string; name: string }[]
+      const names = new Map(people.map((p) => [p.id, p.name]))
+      return (terms.data as Row[]).map((r) => toTerm(r, names))
     },
 
     subscribe(onChange) {

@@ -75,6 +75,7 @@ export function WeekTimeline({ now, terms, weekOffset, onWeekChange, filter, onF
                   <button key={t.id} className="card" onClick={() => onOpen(t)}>
                     <b>{t.term}</b>
                     <TagLabel tag={t.tag} />
+                    {t.createdBy && <small className="by">{t.createdBy}</small>}
                   </button>
                 ))}
               </div>

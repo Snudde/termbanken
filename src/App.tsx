@@ -20,6 +20,26 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Visningsnamnet från profiles. Saknas det visas e-postadressen i stället.
+  const userId = session?.user.id
+  const [myName, setMyName] = useState<{ id: string; name: string } | null>(null)
+  useEffect(() => {
+    if (!supabase || !userId) return
+    let active = true
+    void supabase
+      .from('profiles')
+      .select('name')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active && data) setMyName({ id: userId, name: (data as { name: string }).name })
+      })
+    return () => {
+      active = false
+    }
+  }, [userId])
+  const whoAmI = (myName?.id === userId && myName?.name) || session?.user.email
+
   const signedIn = !supabase || session
 
   return (
@@ -48,6 +68,7 @@ export default function App() {
                 + Ny term
               </button>
             )}
+            {supabase && session && whoAmI && <span className="who">Inloggad som {whoAmI}</span>}
             {supabase && session && (
               <button className="link" onClick={() => void supabase?.auth.signOut()}>Logga ut</button>
             )}

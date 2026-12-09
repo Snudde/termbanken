@@ -84,6 +84,8 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .cards { display: grid; gap: 8px; }
 .card { display: grid; gap: 6px; text-align: left; width: 100%; min-height: 0; padding: 9px 10px; border: 1.5px solid var(--ink); background: var(--bg); font-weight: 400; }
 .card:hover { background: var(--soft); }
+.who { font-size: 14px; color: var(--mute); }
+.card .by { font-size: 12px; color: var(--mute); }
 .card b { font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
 .none { font-size: 13px; color: var(--mute); opacity: 0.6; }
 

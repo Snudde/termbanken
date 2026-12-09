@@ -30,6 +30,8 @@ sparas bara i din webbläsare. AI-knapparna syns inte i demoläget.
 2. **Skapa tabellen:** öppna *SQL Editor*, klistra in
    [`supabase/migrations/20261209000000_terms.sql`](supabase/migrations/20261209000000_terms.sql) och kör.
    Vill ni ha med era första termer, kör sedan [`supabase/seed.sql`](supabase/seed.sql).
+   Kör också [`supabase/migrations/20261209010000_profiles.sql`](supabase/migrations/20261209010000_profiles.sql)
+   och sätt ett namn per e-postadress med insert-satsen längst ner i filen. Då visar korten "Tillagd av …".
 3. **Nycklar lokalt:** kopiera `.env.example` till `.env.local` och fyll i *Project URL* och
    *anon/publishable key* från *Project Settings → API*.
 4. **Inloggning:** under *Authentication → Sign In / Providers*:

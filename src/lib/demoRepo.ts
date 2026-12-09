@@ -28,6 +28,7 @@ function seed(): Term[] {
     aiDescription: null,
     day: ymd(addDays(mon, dayOffset)),
     createdAt: new Date(2000, 0, 1, 9, i).toISOString(),
+    createdBy: null,
   }))
 }
 
@@ -76,7 +77,7 @@ export function createDemoRepo(): TermsRepo {
       assertUnique(input.term)
       write([
         ...memory,
-        { ...input, id: crypto.randomUUID(), aiDescription: null, createdAt: new Date().toISOString() },
+        { ...input, id: crypto.randomUUID(), aiDescription: null, createdAt: new Date().toISOString(), createdBy: null },
       ])
     },
     async update(id, patch) {

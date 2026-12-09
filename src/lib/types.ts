@@ -10,6 +10,8 @@ export type Term = {
   /** Dagen termen hördes, YYYY-MM-DD (lokal tid). */
   day: string
   createdAt: string
+  /** Namnet på den som lade till termen, om det är känt. */
+  createdBy: string | null
 }
 
 /** Det man fyller i när man lägger till eller redigerar en term. */
