@@ -1,0 +1,7 @@
+# Minimal konfiguration för Supabase CLI. Fyll i project_id med ditt projekts referens-id
+# (finns i Supabase-dashboarden under Project Settings), eller kör `supabase link`.
+project_id = "termbanken"
+
+[functions.describe]
+# Supabase kontrollerar att anropet har en giltig JWT; funktionen kollar dessutom att det är en inloggad användare.
+verify_jwt = true
