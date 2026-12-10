@@ -25,12 +25,24 @@ function pickNext(pool: Term[], recent: string[]): Term | null {
 
 const LABEL: Record<Verdict, string> = { rätt: 'Rätt', delvis: 'Delvis', fel: 'Fel' }
 
+type Props = {
+  terms: Term[]
+  /** Anropas med varje bedömt svar (inte Hoppa över), för topplistan. */
+  onAnswer?: (termId: string, verdict: Verdict) => void
+  /** Öva bara på de här termerna (t.ex. gruppens svåraste), eller null för alla. */
+  focusIds?: string[] | null
+  onExitFocus?: () => void
+}
+
 /**
  * Quizet: ett slumpat kort, ett fritextsvar och en bedömning från AI
  * (eller självbedömning i demoläge och om AI inte svarar).
  */
-export function Quiz({ terms }: { terms: Term[] }) {
-  const pool = terms.filter(askable)
+export function Quiz({ terms, onAnswer, focusIds = null, onExitFocus }: Props) {
+  const all = terms.filter(askable)
+  const focused = focusIds ? all.filter((t) => focusIds.includes(t.id)) : []
+  // Har alla termer i övningen tagits bort övar man på alla igen.
+  const pool = focused.length ? focused : all
   const [currentId, setCurrentId] = useState<string | null>(() => pickNext(pool, [])?.id ?? null)
   const [recent, setRecent] = useState<string[]>([])
   const [answer, setAnswer] = useState('')
@@ -42,13 +54,21 @@ export function Quiz({ terms }: { terms: Term[] }) {
   const answerRef = useRef<HTMLTextAreaElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
 
-  // Om kortet tagits bort (eller saknar beskrivning nu) väljs ett nytt.
+  // Om kortet tagits bort, saknar beskrivning nu, eller inte ingår i övningen man
+  // just startat, väljs ett nytt (utom mitt i en AI-bedömning).
   const current = pool.find((t) => t.id === currentId) ?? null
-  if (!current && pool.length > 0 && phase === 'answer') {
+  if (!current && pool.length > 0 && phase !== 'grading') {
     setCurrentId(pickNext(pool, recent)?.id ?? null)
+    if (phase === 'result') {
+      setPhase('answer')
+      setAnswer('')
+      setResult(null)
+      setSelfGrade(false)
+    }
   }
 
   const record = (verdict: Verdict, feedback: string) => {
+    if (current) onAnswer?.(current.id, verdict)
     setResult({ verdict, feedback })
     setScore((s) => ({ ...s, [verdict]: s[verdict] + 1 }))
     setPhase('result')
@@ -116,6 +136,12 @@ export function Quiz({ terms }: { terms: Term[] }) {
 
   return (
     <section className="quiz" aria-labelledby="qWord">
+      {focused.length > 0 && (
+        <p className="focus-bar">
+          <span>Övar på gruppens svåraste termer ({focused.length} kort)</span>
+          <button className="link" onClick={onExitFocus}>Tillbaka till alla kort</button>
+        </p>
+      )}
       <div className="qcard">
         <div className="qhead">
           <span>Förklara med egna ord</span>

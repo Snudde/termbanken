@@ -35,6 +35,8 @@ sparas bara i din webbläsare. AI-knapparna syns inte i demoläget, och i quizet
    Vill ni ha med era första termer, kör sedan [`supabase/seed.sql`](supabase/seed.sql).
    Kör också [`supabase/migrations/20261209010000_profiles.sql`](supabase/migrations/20261209010000_profiles.sql)
    och sätt ett namn per e-postadress med insert-satsen längst ner i filen. Då visar korten "Tillagd av …".
+   Kör sedan de övriga filerna i `supabase/migrations/` i namnordning, bland annat
+   [`20261210010000_quiz_answers.sql`](supabase/migrations/20261210010000_quiz_answers.sql) för quizets topplista.
 3. **Nycklar lokalt:** kopiera `.env.example` till `.env.local` och fyll i *Project URL* och
    *anon/publishable key* från *Project Settings → API*.
 4. **Inloggning:** under *Authentication → Sign In / Providers*:

@@ -165,6 +165,42 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .aiRef span { font-weight: 700; color: var(--ink); }
 .score { font-size: 14px; color: var(--mute); margin: 12px 0 0; font-variant-numeric: tabular-nums; }
 textarea[readonly] { background: var(--soft); }
+.focus-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 12px; padding: 8px 12px; background: var(--soft); border-left: 4px solid var(--red); font-size: 14px; font-weight: 600; }
+
+/* Quizfliken: quizet till vänster, statistiken till höger (under på smala skärmar) */
+.quiz-layout { display: grid; grid-template-columns: minmax(0, 760px) minmax(260px, 340px); gap: 32px clamp(24px, 4vw, 56px); align-items: start; }
+.quiz-layout .quiz { max-width: none; }
+.stats { padding-top: 24px; display: grid; gap: 28px; }
+.stat { display: grid; gap: 10px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.stat h3 { margin: 0; font-size: 18px; font-stretch: 112%; }
+.stat-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stat .fine { margin: 0; font-size: 12px; color: var(--mute); }
+.stat > button { justify-self: start; }
+.seg { display: flex; border: 1.5px solid var(--ink); }
+.seg button { border: 0; min-height: 30px; padding: 0 10px; font-size: 13px; font-weight: 700; background: none; }
+.seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.board { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.board th, .board td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+.board thead th { font-size: 12px; font-weight: 600; color: var(--mute); }
+.board td:first-child { text-align: left; width: 1.8em; color: var(--mute); }
+.board th[scope='row'], .board thead th:nth-child(2) { text-align: left; font-weight: 700; overflow-wrap: anywhere; }
+.board .pts { font-weight: 800; font-size: 16px; }
+.board tbody tr:first-child .pts { color: var(--red); }
+.board tr.me { background: var(--soft); }
+.board .you { font-weight: 400; color: var(--mute); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.streak { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.streak .big { font-size: 56px; font-weight: 800; font-stretch: 118%; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.streak span:last-child { font-weight: 700; }
+.hard { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.hard li { padding-left: 2px; }
+.hard-term { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.hard-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--mute); }
+@media (max-width: 1000px) {
+  .quiz-layout { grid-template-columns: minmax(0, 1fr); }
+  .quiz-layout .quiz { max-width: 760px; }
+  .stats { max-width: 760px; padding-top: 0; }
+}
 
 @media (min-width: 1001px) { .jump { display: none; } }
 @media (max-width: 600px) {

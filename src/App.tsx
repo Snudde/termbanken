@@ -7,11 +7,14 @@ import { useTheme } from './hooks/useTheme'
 import { createDemoRepo } from './lib/demoRepo'
 import { supabase } from './lib/supabase'
 import { createSupabaseRepo } from './lib/supabaseRepo'
+import { createAnswersRepo } from './lib/answersRepo'
 
 export default function App() {
   const { theme, toggle } = useTheme()
   const { tab, setTab } = useTab()
   const repo = useMemo(() => (supabase ? createSupabaseRepo(supabase) : createDemoRepo()), [])
+  // Quizsvaren (topplistan) finns bara i delat läge.
+  const answersRepo = useMemo(() => (supabase ? createAnswersRepo(supabase) : null), [])
 
   // undefined = vet inte än, null = utloggad
   const [session, setSession] = useState<Session | null | undefined>(supabase ? undefined : null)
@@ -100,7 +103,7 @@ export default function App() {
           </div>
         </main>
       )}
-      {signedIn && <Board repo={repo} tab={tab} />}
+      {signedIn && <Board repo={repo} answersRepo={answersRepo} userId={userId ?? null} tab={tab} />}
     </>
   )
 }
