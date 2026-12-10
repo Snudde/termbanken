@@ -120,6 +120,7 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .editor textarea:focus { outline: none; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line); background: var(--soft); }
 .toolbar button { min-height: 34px; padding: 0 9px; border: 1px solid transparent; background: none; font-size: 14px; font-weight: 600; }
+.toolbar button code { font: 600 13px/1 ui-monospace, Consolas, monospace; }
 .toolbar button:hover:not(:disabled) { border-color: var(--line); background: var(--bg); }
 .toolbar .grow { flex: 1; }
 .toolbar .mode[aria-pressed='true'] { background: var(--ink); color: var(--bg); }

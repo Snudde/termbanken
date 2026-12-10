@@ -9,7 +9,7 @@ type Props = {
   maxLength?: number
 }
 
-type Format = 'bold' | 'italic' | 'underline' | 'link' | 'list'
+type Format = 'bold' | 'italic' | 'underline' | 'code' | 'link' | 'list'
 
 const WRAP: Record<'bold' | 'italic' | 'underline', [string, string, string]> = {
   bold: ['**', '**', 'fet text'],
@@ -19,7 +19,7 @@ const WRAP: Record<'bold' | 'italic' | 'underline', [string, string, string]> = 
 
 /**
  * Textruta för beskrivningar med en verktygsrad som skriver Markdown åt en,
- * kortkommandon (Ctrl+B, I, U, K) och en flik för att förhandsgranska.
+ * kortkommandon (Ctrl+B, I, U, E, K) och en flik för att förhandsgranska.
  */
 export function RichEditor({ id, value, onChange, placeholder, maxLength }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -56,6 +56,27 @@ export function RichEditor({ id, value, onChange, placeholder, maxLength }: Prop
         : replace(s, e, insert, 1, 1 + label.length)
     }
 
+    if (f === 'code') {
+      const lineStart = value.lastIndexOf('\n', s - 1) + 1
+      const lineEndAt = value.indexOf('\n', e)
+      const lineEnd = lineEndAt === -1 ? value.length : lineEndAt
+      const emptyLine = !selected && !value.slice(lineStart, lineEnd).trim()
+
+      if (selected.includes('\n') || emptyLine) {
+        // Kodblock: ``` på egna rader runt koden, med koden markerad.
+        const before = s > 0 && value[s - 1] !== '\n' ? '\n' : ''
+        const after = e < value.length && value[e] !== '\n' ? '\n' : ''
+        const inner = selected || 'kod'
+        const open = `${before}\`\`\`\n`
+        return replace(s, e, `${open}${inner}\n\`\`\`${after}`, open.length, open.length + inner.length)
+      }
+
+      // Kod i löptext: `kod`. Innehåller koden själv en backtick behövs dubbla.
+      const inner = selected || 'kod'
+      const [open, close] = inner.includes('`') ? ['`` ', ' ``'] : ['`', '`']
+      return replace(s, e, open + inner + close, open.length, open.length + inner.length)
+    }
+
     if (f === 'list') {
       // Lägg "- " först på varje markerad rad (eller på raden där markören står).
       const lineStart = value.lastIndexOf('\n', s - 1) + 1
@@ -74,7 +95,7 @@ export function RichEditor({ id, value, onChange, placeholder, maxLength }: Prop
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!(ev.ctrlKey || ev.metaKey)) return
-    const map: Record<string, Format> = { b: 'bold', i: 'italic', u: 'underline', k: 'link' }
+    const map: Record<string, Format> = { b: 'bold', i: 'italic', u: 'underline', e: 'code', k: 'link' }
     const f = map[ev.key.toLowerCase()]
     if (f) {
       ev.preventDefault()
@@ -86,6 +107,7 @@ export function RichEditor({ id, value, onChange, placeholder, maxLength }: Prop
     { f: 'bold', label: <b>F</b>, title: 'Fet (Ctrl+B)' },
     { f: 'italic', label: <i>K</i>, title: 'Kursiv (Ctrl+I)' },
     { f: 'underline', label: <u>U</u>, title: 'Understruken (Ctrl+U)' },
+    { f: 'code', label: <code>&lt;/&gt;</code>, title: 'Kod (Ctrl+E)' },
     { f: 'list', label: '• Lista', title: 'Punktlista' },
     { f: 'link', label: '🔗 Länk', title: 'Länk (Ctrl+K)' },
   ]
