@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { aiAvailable, gradeAnswer, type Verdict } from '../lib/ai'
 import { UserError, type Term } from '../lib/types'
+import { RichText } from './RichText'
 import { TagLabel } from './TagLabel'
 
 type Result = { verdict: Verdict; feedback: string } | { verdict: null; feedback: string }
@@ -158,9 +159,12 @@ export function Quiz({ terms }: { terms: Term[] }) {
 
             <div className="ref">
               <h4>Bankens förklaring</h4>
-              {current.description.trim() && <p>{current.description}</p>}
+              {current.description.trim() && <RichText text={current.description} />}
               {current.aiDescription?.trim() && (
-                <p className="aiRef"><span>AI-beskrivning:</span> {current.aiDescription}</p>
+                <div className="aiRef">
+                  <span>AI-beskrivning:</span>
+                  <RichText text={current.aiDescription} />
+                </div>
               )}
             </div>
 

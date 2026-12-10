@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Msg, errorNote, okNote } from './Msg'
+import { errorNote, okNote } from '../lib/notes'
+import { Msg } from './Msg'
 
 /**
  * Inloggning med engångslänk via e-post. Bara personer som bjudits in i

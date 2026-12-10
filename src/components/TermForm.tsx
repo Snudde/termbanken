@@ -3,20 +3,28 @@ import { aiAvailable, describeTerm } from '../lib/ai'
 import { ymd } from '../lib/dates'
 import { TAGS, type TagName } from '../lib/tags'
 import { UserError, type Term, type TermInput } from '../lib/types'
-import { Msg, errorNote, infoNote, okNote, type Note } from './Msg'
+import { errorNote, infoNote, okNote, type Note } from '../lib/notes'
+import { Msg } from './Msg'
+import { RichEditor } from './RichEditor'
 import { TagLabel } from './TagLabel'
 
 type Props = {
-  /** Termen som redigeras, eller null för en ny. Byt `key` på komponenten när den ändras. */
+  /** Termen som redigeras, eller null för en ny. */
   editing: Term | null
   /** Sant när banken delas med gruppen (Supabase), falskt i demoläge. */
   shared: boolean
+  /** Prefix för fältens id, så att formuläret kan finnas på två ställen samtidigt. */
+  idPrefix?: string
   onSave: (input: TermInput) => Promise<void>
-  onCancel: () => void
+  onCancel?: () => void
 }
 
-/** Formuläret för ny term: titel, tagg ur taggbanken, beskrivning och dag. */
-export function TermForm({ editing, shared, onSave, onCancel }: Props) {
+/**
+ * Formuläret för en term: titel, tagg ur taggbanken, beskrivning och dag.
+ * Utan `editing` är det formuläret "Ny term" på sidan; med `editing` ligger det i det öppna kortet.
+ */
+export function TermForm({ editing, shared, idPrefix = 'f', onSave, onCancel }: Props) {
+  const id = (name: string) => `${idPrefix}${name}`
   const [term, setTerm] = useState(editing?.term ?? '')
   const [tag, setTag] = useState<TagName | ''>(editing?.tag ?? '')
   const [description, setDescription] = useState(editing?.description ?? '')
@@ -45,8 +53,9 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
     setBusy('save')
     try {
       await onSave({ term: term.trim(), tag, description: description.trim(), day })
-      setMsg(okNote(editing ? 'Ändringen är sparad.' : shared ? 'Sparad. Alla i gruppen ser den nu.' : 'Sparad i din webbläsare.'))
+      // Vid redigering byter kortet tillbaka till visningsläget och visar ändringen direkt.
       if (!editing) {
+        setMsg(okNote(shared ? 'Sparad. Alla i gruppen ser den nu.' : 'Sparad i din webbläsare.'))
         setTerm('')
         setTag('')
         setDescription('')
@@ -60,17 +69,22 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
   }
 
   return (
-    <form id="term-form" className="form" onSubmit={submit} aria-labelledby="fh">
-      <h2 id="fh">{editing ? 'Redigera term' : 'Ny term'}</h2>
+    <form
+      id={editing ? undefined : 'term-form'}
+      className={editing ? 'form inline' : 'form'}
+      onSubmit={submit}
+      aria-labelledby={id('h')}
+    >
+      <h2 id={id('h')}>{editing ? 'Redigera term' : 'Ny term'}</h2>
 
       <div>
-        <label htmlFor="fTerm">Term</label>
-        <input id="fTerm" value={term} onChange={(e) => setTerm(e.target.value)} autoComplete="off" placeholder="t.ex. Feature flags" maxLength={100} />
+        <label htmlFor={id('Term')}>Term</label>
+        <input id={id('Term')} value={term} onChange={(e) => setTerm(e.target.value)} autoComplete="off" placeholder="t.ex. Feature flags" maxLength={100} />
       </div>
 
       <div>
-        <span className="lab" id="tagLab">Tagg</span>
-        <div className="tags" role="radiogroup" aria-labelledby="tagLab">
+        <span className="lab" id={id('TagLab')}>Tagg</span>
+        <div className="tags" role="radiogroup" aria-labelledby={id('TagLab')}>
           {TAGS.map((t) => (
             <button
               type="button"
@@ -87,8 +101,14 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
       </div>
 
       <div>
-        <label htmlFor="fDef">Beskrivning</label>
-        <textarea id="fDef" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Förklara med egna ord, eller låt AI föreslå." maxLength={2000} />
+        <label htmlFor={id('Def')}>Beskrivning</label>
+        <RichEditor
+          id={id('Def')}
+          value={description}
+          onChange={setDescription}
+          placeholder="Förklara med egna ord, eller låt AI föreslå. Markera text och använd knapparna för fet, kursiv, länkar m.m."
+          maxLength={2000}
+        />
       </div>
 
       {aiAvailable && (
@@ -100,16 +120,16 @@ export function TermForm({ editing, shared, onSave, onCancel }: Props) {
       )}
 
       <div>
-        <label htmlFor="fDate">Dag</label>
-        <input id="fDate" type="date" value={day} onChange={(e) => setDay(e.target.value || ymd(new Date()))} />
+        <label htmlFor={id('Date')}>Dag</label>
+        <input id={id('Date')} type="date" value={day} onChange={(e) => setDay(e.target.value || ymd(new Date()))} />
       </div>
 
       <div className="row">
         <button type="submit" className="pri" disabled={busy !== null}>
           {editing ? 'Spara ändringen' : 'Spara term'}
         </button>
-        {editing && (
-          <button type="button" className="link" onClick={onCancel}>Avbryt</button>
+        {onCancel && (
+          <button type="button" className="link" onClick={onCancel} disabled={busy === 'save'}>Avbryt</button>
         )}
       </div>
       <Msg note={msg} />

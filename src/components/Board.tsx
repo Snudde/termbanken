@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { weekOffsetOf } from '../lib/dates'
-import type { Term, TermInput, TermsRepo } from '../lib/types'
+import type { TermInput, TermsRepo } from '../lib/types'
 import { useTerms } from '../hooks/useTerms'
 import type { Tab } from '../hooks/useTab'
 import { Quiz } from './Quiz'
@@ -14,7 +14,6 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
   const [weekOffset, setWeekOffset] = useState(0)
   const [filter, setFilter] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
-  const [editing, setEditing] = useState<Term | null>(null)
 
   // "Idag" uppdateras varje minut, så att dagsmarkeringen flyttar sig över midnatt.
   const [now, setNow] = useState(() => new Date())
@@ -26,20 +25,16 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
   // Slå upp det öppna kortet i den senaste listan, så att det uppdateras live.
   const open = terms.find((t) => t.id === openId) ?? null
 
-  const save = async (input: TermInput) => {
-    if (editing) {
-      await repo.update(editing.id, input)
-      setEditing(null)
-    } else {
-      await repo.add(input)
-    }
+  const shared = repo.mode === 'supabase'
+
+  const add = async (input: TermInput) => {
+    await repo.add(input)
     setWeekOffset(weekOffsetOf(input.day)) // hoppa till veckan där termen hamnade
   }
 
-  const startEdit = () => {
-    setEditing(open)
-    setOpenId(null)
-    document.getElementById('term-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const update = async (id: string, input: TermInput) => {
+    await repo.update(id, input)
+    setWeekOffset(weekOffsetOf(input.day)) // om dagen flyttats, följ med till rätt vecka
   }
 
   if (tab === 'quiz') {
@@ -76,7 +71,7 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
           )}
         </div>
 
-        <TermForm key={editing?.id ?? 'new'} editing={editing} shared={repo.mode === 'supabase'} onSave={save} onCancel={() => setEditing(null)} />
+        <TermForm editing={null} shared={shared} onSave={add} />
       </div>
 
       {open && (
@@ -84,7 +79,8 @@ export function Board({ repo, tab }: { repo: TermsRepo; tab: Tab }) {
           key={open.id}
           term={open}
           onClose={() => setOpenId(null)}
-          onEdit={startEdit}
+          shared={shared}
+          onUpdate={(input) => update(open.id, input)}
           onDelete={async () => {
             await repo.remove(open.id)
             setOpenId(null)

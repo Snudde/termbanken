@@ -100,12 +100,40 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .form { display: grid; gap: 12px; border-top: 2px solid var(--ink); padding-top: 14px; position: sticky; top: 12px; scroll-margin-top: 12px; }
 .login { display: grid; gap: 14px; max-width: 420px; padding-top: 24px; }
 
+/* Formaterad beskrivning (Markdown) */
+.rich { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.rich > * { margin: 0; }
+.rich ul, .rich ol { padding-left: 1.3em; display: grid; gap: 2px; }
+.rich a { color: var(--ink); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.rich a:hover { color: var(--red); }
+.rich a::after { content: ' ↗'; font-size: 0.8em; color: var(--mute); }
+.rich code { font: 0.9em/1.4 ui-monospace, Consolas, monospace; background: var(--soft); padding: 1px 5px; }
+.rich pre { background: var(--soft); padding: 10px 12px; overflow-x: auto; }
+.rich pre code { padding: 0; background: none; }
+.rich blockquote { border-left: 3px solid var(--line); padding-left: 12px; color: var(--mute); }
+.ai .rich code, .ref .rich code { background: var(--bg); }
+
+/* Editorn för beskrivningar */
+.editor { border: 1.5px solid var(--mute); }
+.editor:focus-within { outline: 3px solid var(--red); outline-offset: 1px; }
+.editor textarea { border: 0; outline: none; display: block; }
+.editor textarea:focus { outline: none; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.toolbar button { min-height: 34px; padding: 0 9px; border: 1px solid transparent; background: none; font-size: 14px; font-weight: 600; }
+.toolbar button:hover:not(:disabled) { border-color: var(--line); background: var(--bg); }
+.toolbar .grow { flex: 1; }
+.toolbar .mode[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.preview { padding: 10px 12px; min-height: 120px; }
+
 /* Det öppna kortet */
 .dlg { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); padding: 0; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); }
 .dlg::backdrop { background: light-dark(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.7)); }
 .dlg-body { padding: clamp(18px, 4vw, 30px); display: grid; gap: 12px; }
 .dlg h2 { font-size: clamp(28px, 5vw, 40px); font-stretch: 116%; overflow-wrap: anywhere; }
 .dlg p { margin: 0; }
+/* Redigeringsformuläret inne i kortet: ingen egen linje eller klistrig placering. */
+.form.inline { position: static; border-top: 0; padding-top: 0; }
+.form.inline h2 { font-size: clamp(22px, 4vw, 28px); }
 .meta { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
 .ai { background: var(--soft); padding: 14px 16px; display: grid; gap: 6px; }
 .ai h4 { margin: 0; font-size: 13px; color: var(--mute); }
@@ -132,7 +160,7 @@ label, .lab { font-size: 13px; font-weight: 600; display: block; margin-bottom: 
 .ref { background: var(--soft); padding: 14px 16px; display: grid; gap: 8px; }
 .ref h4 { margin: 0; font-size: 13px; color: var(--mute); }
 .ref p { margin: 0; }
-.aiRef { color: var(--mute); font-size: 15px; }
+.aiRef { color: var(--mute); font-size: 15px; display: grid; gap: 4px; }
 .aiRef span { font-weight: 700; color: var(--ink); }
 .score { font-size: 14px; color: var(--mute); margin: 12px 0 0; font-variant-numeric: tabular-nums; }
 textarea[readonly] { background: var(--soft); }
